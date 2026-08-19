@@ -1,82 +1,34 @@
 # Lipophilicity Model with Morgan Fingerprints
 
-This repository contains a Python package and script to train a model predicting lipophilicity based on Morgan fingerprints of molecular SMILES representations. The model uses an MLP regressor and evaluates its performance using Root Mean Squared Error (RMSE) on test data.
+This project predicts experimental lipophilicity from molecular SMILES using Morgan fingerprints and an MLP regressor. It reports RMSE on one deterministic internal test split; this is not external or prospective validation.
 
-## Contents
-- **src/train_model.py**: Script for loading data, generating fingerprints, training the model, and saving evaluation results.
-- **data/Lipophilicity.csv**: Data file.
-- **config.json**: Model hyperparameters specification.
-- **environment.yml**: Conda environment file listing dependencies.
-- **results.txt**: Output file that stores the model's RMSE, the conda environment used, and key hyperparameters.
+## Environment
 
-## Installation
+`environment.yml` is the canonical environment authority. On WSL, create and activate it with Mamba (recommended) or Conda:
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/kbhalajiyadav/lipophilicity_model.git
-   cd lipophilicity_model
-   ```
+```bash
+mamba env create -f environment.yml
+conda activate molecule_modeling
+```
 
-2. **Set up the environment**:
-   Create a new Conda environment using the `environment.yml` file:
-   ```bash
-   conda env create -f environment.yml
-   conda activate molecule_modeling  # Replace with your actual environment name
-   ```
+`conda env create -f environment.yml` may be used when Mamba is unavailable.
 
-### Usage
+## Run
 
-You can specify model hyperparameters either through a JSON configuration file or by using command-line arguments.
+Normal training uses the committed configuration:
 
-#### Running the Script
-
-To run the model training script with a JSON configuration file:
 ```bash
 python src/train_model.py --config config.json
 ```
 
-#### Specifying Hyperparameters Directly in the Command Line
+Direct training writes `results.txt`. That committed file is historical baseline evidence, so direct training currently overwrites it. For repository-safe parity verification, run instead:
 
-If you prefer, you can specify hyperparameters directly on the command line. For example:
 ```bash
-python src/train_model.py --hidden_layer_sizes 100,50 --alpha 0.01
+python scripts/verify_reproduction.py
 ```
 
-#### Using Both JSON and Command-Line Arguments
-
-When both are used, command-line arguments will override values from the JSON file:
-```bash
-python src/train_model.py --config config.json --alpha 0.01
-```
-
-#### Config File Example
-
-Create a JSON configuration file like this in the main directory:
-```json
-{
-   "hidden_layer_sizes": [100, 100],
-   "alpha": 0.001
-}
-```
-
-### Output
-
-The script will save:
-- The RMSE for the test set,
-- The name of the active conda environment, and
-- Hyperparameter settings
-
-...to `results.txt` in the main directory.
-
-
-- **Arguments**:
-  - `--hidden_layer_sizes`: Specifies the architecture of the neural network.
-  - `--alpha`: Sets the regularization strength of the model.
-
-After execution, the script will output the test set RMSE, current environment, and hyperparameters to `results.txt`.
+The harness copies only the required inputs to temporary storage, runs training there, and compares its RMSE with the historical value `0.7550751353411641` at an absolute tolerance of `1e-12`. The validated fresh baseline reproduction produced `0.7550751353411642`, differing by approximately `1.11e-16`.
 
 ## License
 
-This project is licensed under the Apache-2.0 License.
-
---
+Licensed under Apache-2.0; see `LICENSE`.
